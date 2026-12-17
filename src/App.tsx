@@ -5,6 +5,8 @@ import { Header } from './components/layout/Header';
 import { Footer } from './components/layout/Footer';
 import { HomePage } from './pages/HomePage';
 import { ServiceDetailPage } from './pages/ServiceDetailPage';
+import { LegalPage } from './pages/LegalPage';
+import { CookieBanner } from './components/layout/CookieBanner';
 
 function ScrollManager() {
   const { pathname, hash } = useLocation();
@@ -27,10 +29,10 @@ function AppShell() {
   useLenisScroll();
 
   return (
-    <div className="min-h-screen flex flex-col bg-[#F5F3EB] text-[#242A27]">
+    <div className="min-h-screen flex flex-col bg-ivory text-charcoal">
       <a
         href="#main-content"
-        className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-[60] focus:px-4 focus:py-2 focus:bg-[#153C32] focus:text-[#F5F3EB] focus:text-sm focus:font-medium"
+        className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-[60] focus:px-4 focus:py-2 focus:bg-charcoal focus:text-ivory focus:text-sm focus:font-medium focus:rounded-full"
       >
         Skip to Main Content
       </a>
@@ -41,10 +43,14 @@ function AppShell() {
           <Route path="/" element={<HomePage />} />
           <Route path="/book-online" element={<Navigate to="/#book-online" replace />} />
           <Route path="/service-page/:slug" element={<ServiceDetailPage />} />
+          <Route path="/privacy-policy" element={<LegalPage key="privacy" doc="privacy" />} />
+          <Route path="/terms-and-conditions" element={<LegalPage key="terms" doc="terms" />} />
+          <Route path="/cookie-policy" element={<LegalPage key="cookies" doc="cookies" />} />
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
       </main>
       <Footer />
+      <CookieBanner />
     </div>
   );
 }

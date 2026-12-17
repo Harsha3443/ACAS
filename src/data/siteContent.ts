@@ -88,6 +88,8 @@ export const HERO_CONTENT = {
   brandDisplay: 'ACAS',
   brandSubDisplay: 'Green Energy Technology',
   headline: 'Empowering Victoria with Green Energy & Expert Electrical Solutions.',
+  /** Same headline, broken into the editorial lines used by the hero. */
+  headlineLines: ['Empowering Victoria with', 'Green Energy & Expert', 'Electrical Solutions.'] as const,
   description:
     'From solar installations and government rebates to comprehensive electrical maintenance for homes and businesses. Licensed and local experts at your service.',
   primaryCta: 'Get a Free Quote',

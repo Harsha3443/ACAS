@@ -1,5 +1,4 @@
 import { useState } from 'react';
-import { Zap } from 'lucide-react';
 
 interface SafeImageProps {
   src: string;
@@ -7,6 +6,7 @@ interface SafeImageProps {
   className?: string;
   fallbackTitle?: string;
   loading?: 'eager' | 'lazy';
+  fetchPriority?: 'high' | 'low' | 'auto';
 }
 
 export function SafeImage({
@@ -15,6 +15,7 @@ export function SafeImage({
   className = '',
   fallbackTitle,
   loading = 'lazy',
+  fetchPriority,
 }: SafeImageProps) {
   const [hasError, setHasError] = useState(false);
 
@@ -23,12 +24,10 @@ export function SafeImage({
       <div
         role="img"
         aria-label={alt}
-        className={`flex flex-col items-center justify-center bg-gradient-to-br from-[#153C32] to-[#242A27] text-[#F5F3EB] p-6 text-center ${className}`}
+        className={`flex flex-col items-center justify-center bg-charcoal text-ivory p-6 text-center ${className}`}
       >
-        <Zap className="w-7 h-7 text-[#A7B58A] mb-2" aria-hidden="true" />
-        <span className="text-xs font-medium tracking-wide text-[#F5F3EB]/85">
-          {fallbackTitle || alt}
-        </span>
+        <span className="font-serif text-3xl leading-none text-ivory/80">ACAS</span>
+        <span className="mt-3 text-xs text-ivory/50">{fallbackTitle || alt}</span>
       </div>
     );
   }
@@ -38,6 +37,8 @@ export function SafeImage({
       src={src}
       alt={alt}
       loading={loading}
+      decoding="async"
+      fetchPriority={fetchPriority}
       referrerPolicy="no-referrer"
       onError={() => setHasError(true)}
       className={className}

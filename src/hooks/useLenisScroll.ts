@@ -4,13 +4,19 @@ import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 
 gsap.registerPlugin(ScrollTrigger);
+// Don't recalculate every trigger when a phone's address bar shows/hides mid-scroll (causes jumps).
+ScrollTrigger.config({ ignoreMobileResize: true });
 
 let activeLenis: Lenis | null = null;
 
 export function smoothScrollTo(target: string | number | HTMLElement, offset = -76) {
   if (activeLenis) {
+    // Lenis already honours an element's scroll-margin-top; don't stack the header offset on top of it.
+    const el = typeof target === 'string' ? document.querySelector(target) : target;
+    const scrollMargin =
+      el instanceof HTMLElement ? parseFloat(getComputedStyle(el).scrollMarginTop) || 0 : 0;
     activeLenis.scrollTo(target, {
-      offset,
+      offset: scrollMargin > 0 ? 0 : offset,
       duration: 1.15,
       easing: (t) => 1 - Math.pow(1 - t, 4),
     });
@@ -48,11 +54,13 @@ export function useLenisScroll() {
       return;
     }
 
+    // Wheel/trackpad input is eased; touch keeps the device's native momentum scrolling,
+    // which already feels right on phones and tablets.
     const lenis = new Lenis({
-      lerp: 0.085,
+      lerp: 0.1,
       smoothWheel: true,
-      wheelMultiplier: 0.95,
-      touchMultiplier: 1.4,
+      wheelMultiplier: 1,
+      syncTouch: false,
       autoRaf: false,
     });
 

@@ -47,9 +47,8 @@ export const quoteEnquirySchema = z.object({
     .min(2, 'Please enter your Melbourne / Victoria suburb or postcode.')
     .max(80, 'Suburb must be 80 characters or fewer.'),
   serviceInterest: z
-    .string()
-    .trim()
-    .min(1, 'Please select a service or enquiry type.'),
+    .array(z.string().trim().min(1))
+    .min(1, 'Please select at least one service or enquiry type.'),
   preferredDate: z.string().trim().optional(),
   message: z
     .string()

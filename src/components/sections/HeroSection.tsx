@@ -1,214 +1,159 @@
-import { useEffect, useLayoutEffect, useRef } from 'react';
+import { useLayoutEffect, useRef } from 'react';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
-import { ArrowUpRight } from 'lucide-react';
 import { HERO_CONTENT } from '../../data/siteContent';
-import { smoothScrollTo } from '../../hooks/useLenisScroll';
 import { SafeImage } from '../ui/SafeImage';
 
 gsap.registerPlugin(ScrollTrigger);
 
+/** Renders a headline line, setting the phrase "Green Energy" in italic as an editorial accent. */
+function HeadlineLine({ text }: { text: string }) {
+  const accent = 'Green Energy';
+  const at = text.indexOf(accent);
+  if (at === -1) return <>{text}</>;
+  return (
+    <>
+      {text.slice(0, at)}
+      <em className="italic font-light">{accent}</em>
+      {text.slice(at + accent.length)}
+    </>
+  );
+}
+
+/** Soft shadow keeps ivory type legible over the bright sky without dimming the photograph. */
+const TEXT_SHADOW = '[text-shadow:0_2px_24px_rgba(0,0,0,0.35),0_1px_2px_rgba(0,0,0,0.25)]';
+
 export function HeroSection() {
   const sectionRef = useRef<HTMLElement | null>(null);
-  const bgRef = useRef<HTMLDivElement | null>(null);
   const parallaxRef = useRef<HTMLDivElement | null>(null);
-  const brandRef = useRef<HTMLSpanElement | null>(null);
-  const subBrandRef = useRef<HTMLSpanElement | null>(null);
-  const headlineRef = useRef<HTMLHeadingElement | null>(null);
-  const descRef = useRef<HTMLParagraphElement | null>(null);
-  const ctasRef = useRef<HTMLDivElement | null>(null);
+  const bgRef = useRef<HTMLDivElement | null>(null);
+  const contentRef = useRef<HTMLDivElement | null>(null);
+  const wordmarkRef = useRef<HTMLParagraphElement | null>(null);
+  const subRef = useRef<HTMLParagraphElement | null>(null);
 
+  // Size "Green Energy Technology" so it spans exactly the width of the ACAS wordmark.
   useLayoutEffect(() => {
-    const syncSubBrandWidth = () => {
-      const brandEl = brandRef.current;
-      const subEl = subBrandRef.current;
-      if (!brandEl || !subEl) return;
-
-      subEl.style.letterSpacing = '0px';
-      const targetWidth = brandEl.getBoundingClientRect().width;
-      const naturalWidth = subEl.getBoundingClientRect().width;
-      const textLength = (subEl.textContent ?? '').length;
-
-      if (targetWidth > 0 && naturalWidth > 0 && textLength > 1) {
-        const delta = targetWidth - naturalWidth;
-        const perChar = delta / textLength;
-        subEl.style.letterSpacing = `${perChar}px`;
+    const fit = () => {
+      const mark = wordmarkRef.current;
+      const sub = subRef.current;
+      if (!mark || !sub) return;
+      const target = mark.scrollWidth;
+      sub.style.transition = 'none';
+      sub.style.fontSize = '100px';
+      const natural = sub.scrollWidth;
+      if (target > 0 && natural > 0) {
+        sub.style.fontSize = `${(100 * target) / natural}px`;
       }
     };
-
-    syncSubBrandWidth();
-
+    fit();
     let cancelled = false;
     document.fonts?.ready.then(() => {
-      if (!cancelled) syncSubBrandWidth();
+      if (!cancelled) fit();
     });
-
-    const observer =
-      typeof ResizeObserver !== 'undefined' ? new ResizeObserver(syncSubBrandWidth) : null;
-    if (observer && brandRef.current) {
-      observer.observe(brandRef.current);
-    }
-    window.addEventListener('resize', syncSubBrandWidth);
-
+    const observer = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(fit) : null;
+    if (observer && wordmarkRef.current) observer.observe(wordmarkRef.current);
+    window.addEventListener('resize', fit);
     return () => {
       cancelled = true;
       observer?.disconnect();
-      window.removeEventListener('resize', syncSubBrandWidth);
+      window.removeEventListener('resize', fit);
     };
   }, []);
 
-  useEffect(() => {
-    const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    if (prefersReducedMotion || !sectionRef.current) {
-      return;
-    }
+  useLayoutEffect(() => {
+    const section = sectionRef.current;
+    if (!section) return;
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
 
     const ctx = gsap.context(() => {
-      const tl = gsap.timeline({ defaults: { ease: 'power3.out', force3D: true } });
+      const tl = gsap.timeline({ defaults: { ease: 'expo.out' } });
 
       tl.fromTo(
         bgRef.current,
-        { opacity: 0.45, scale: 1.05 },
-        { opacity: 1, scale: 1, duration: 1.2 },
+        { scale: 1.16, opacity: 0 },
+        { scale: 1, opacity: 1, duration: 2.8, ease: 'power3.out' },
       )
-        .fromTo(
-          brandRef.current,
-          { yPercent: 100, opacity: 0 },
-          { yPercent: 0, opacity: 1, duration: 0.85 },
-          '-=0.75',
-        )
-        .fromTo(
-          subBrandRef.current,
-          { y: 16, opacity: 0 },
-          { y: 0, opacity: 1, duration: 0.6 },
-          '-=0.5',
-        )
-        .fromTo(
-          [headlineRef.current, descRef.current],
-          { y: 22, opacity: 0 },
-          { y: 0, opacity: 1, duration: 0.65, stagger: 0.1 },
-          '-=0.4',
-        )
-        .fromTo(
-          ctasRef.current,
-          { y: 14, opacity: 0 },
-          { y: 0, opacity: 1, duration: 0.55 },
-          '-=0.3',
-        );
+        .from('.js-hero-letter', { yPercent: 110, duration: 1.6, stagger: 0.075 }, 0.6)
+        .from('.js-hero-sub', { opacity: 0, y: 14, duration: 1.3 }, 1.05)
+        .from('.js-hero-line', { yPercent: 110, duration: 1.4, stagger: 0.1 }, 1.15);
 
+      // Slow cinematic parallax as the hero scrolls away.
       gsap.to(parallaxRef.current, {
-        yPercent: 12,
+        yPercent: 16,
         ease: 'none',
-        force3D: true,
-        scrollTrigger: {
-          trigger: sectionRef.current,
-          start: 'top top',
-          end: 'bottom top',
-          scrub: true,
-        },
+        scrollTrigger: { trigger: section, start: 'top top', end: 'bottom top', scrub: true },
       });
-    }, sectionRef);
+      gsap.to(contentRef.current, {
+        yPercent: -6,
+        opacity: 0.25,
+        ease: 'none',
+        scrollTrigger: { trigger: section, start: 'top top', end: 'bottom top', scrub: true },
+      });
+    }, section);
 
     return () => ctx.revert();
   }, []);
 
-  const handleScrollTo = (e: React.MouseEvent<HTMLAnchorElement>, targetId: string) => {
-    e.preventDefault();
-    const target = document.getElementById(targetId);
-    if (target) {
-      smoothScrollTo(target, -76);
-    }
-  };
-
   return (
     <section
       ref={sectionRef}
-      aria-label="ACAS Green Energy Technology Hero"
-      className="relative min-h-[100svh] w-full flex flex-col justify-end overflow-hidden bg-[#0E2922] text-[#F5F3EB]"
+      aria-label="ACAS Green Energy Technology"
+      className="relative isolate min-h-[100svh] w-full overflow-hidden bg-charcoal text-ivory"
     >
-      {/* Full-screen architectural solar home photograph with subtle scroll parallax */}
-      <div ref={parallaxRef} className="absolute inset-0 will-change-transform">
-        <div ref={bgRef} className="w-full h-full will-change-transform">
+      {/* Background photograph — shown as-is, no overlay */}
+      <div ref={parallaxRef} className="absolute inset-0 -z-10 will-change-transform">
+        <div ref={bgRef} className="absolute inset-0 will-change-transform">
           <SafeImage
             src={HERO_CONTENT.heroImage}
             alt={HERO_CONTENT.heroImageAlt}
             loading="eager"
-            className="w-full h-full object-cover object-center brightness-[0.78] saturate-[0.88]"
+            fetchPriority="high"
+            className="h-full w-full object-cover object-[64%_50%] md:object-[58%_50%]"
             fallbackTitle="ACAS Green Energy Technology"
           />
         </div>
-        <div
-          aria-hidden="true"
-          className="absolute inset-0 bg-gradient-to-t from-[#0E2922]/92 via-[#153C32]/52 to-[#242A27]/45"
-        />
-        <div
-          aria-hidden="true"
-          className="absolute inset-0 bg-gradient-to-r from-[#0E2922]/75 via-[#0E2922]/25 to-transparent"
-        />
       </div>
 
-      {/* Main Content Container */}
-      <div className="relative z-10 max-w-[1440px] w-full mx-auto px-5 sm:px-8 lg:px-12 pt-28 pb-10 sm:pb-14 lg:pb-16">
-        {/* Monumental Brand Display: ACAS + Green Energy Technology (exact matched width) */}
-        <div className="w-fit mb-5 sm:mb-6">
-          <div className="overflow-hidden">
-            <span
-              ref={brandRef}
-              className="inline-block font-display font-extrabold text-[clamp(5rem,22.5vw,20.5rem)] leading-[0.82] tracking-[-0.02em] text-[#F5F3EB] select-none"
-            >
-              {HERO_CONTENT.brandDisplay}
-            </span>
-          </div>
-          <span
-            ref={subBrandRef}
-            className="inline-block whitespace-nowrap mt-2 sm:mt-3 font-display text-[clamp(0.875rem,3.4vw,3.1rem)] leading-tight font-medium text-[#F5F3EB]/92"
+      {/* Content */}
+      <div
+        ref={contentRef}
+        className={`shell relative flex min-h-[100svh] flex-col justify-end pt-28 pb-14 lg:pt-36 lg:pb-20 will-change-[transform,opacity] ${TEXT_SHADOW}`}
+      >
+        {/* Wordmark + company subtext */}
+        <div className="w-fit">
+          <p
+            ref={wordmarkRef}
+            aria-label={HERO_CONTENT.brandDisplay}
+            className="-ml-[0.04em] flex w-fit font-serif font-normal leading-[0.78] tracking-[-0.035em] text-ivory select-none text-[clamp(7rem,34vw,9rem)] sm:text-[min(25vw,38svh)] lg:text-[min(21.5vw,40svh,23rem)]"
+          >
+            {HERO_CONTENT.brandDisplay.split('').map((letter, i) => (
+              <span
+                key={`${letter}-${i}`}
+                aria-hidden="true"
+                className="inline-block overflow-hidden pt-[0.06em] pb-[0.08em] -mb-[0.08em]"
+              >
+                <span className="js-hero-letter inline-block">{letter}</span>
+              </span>
+            ))}
+          </p>
+          <p
+            ref={subRef}
+            className="js-hero-sub mt-2 lg:mt-3 w-max whitespace-nowrap font-serif font-medium text-ivory leading-none tracking-[0.01em]"
           >
             {HERO_CONTENT.brandSubDisplay}
-          </span>
+          </p>
         </div>
 
-        {/* Lower Editorial Split: Headline + Description + CTAs */}
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-end pt-3">
-          <div className="lg:col-span-7">
-            <h1
-              ref={headlineRef}
-              className="font-display text-[clamp(1.75rem,3.4vw,3.125rem)] font-semibold leading-[1.08] tracking-tight text-white [text-wrap:balance]"
-            >
-              {HERO_CONTENT.headline}
-            </h1>
-          </div>
-
-          <div className="lg:col-span-5 space-y-6">
-            <p
-              ref={descRef}
-              className="text-sm sm:text-base leading-relaxed text-[#F5F3EB]/88 max-w-xl"
-            >
-              {HERO_CONTENT.description}
-            </p>
-
-            <div ref={ctasRef} className="flex flex-wrap items-center gap-3 sm:gap-4">
-              <a
-                href="#book-online"
-                onClick={(e) => handleScrollTo(e, 'book-online')}
-                className="group inline-flex items-center gap-2 px-6 py-3.5 text-sm font-semibold bg-[#F5F3EB] text-[#153C32] hover:bg-white hover:-translate-y-0.5 hover:shadow-lg active:translate-y-0 transition-all duration-200 whitespace-nowrap shrink-0 min-h-[44px]"
-              >
-                <span>{HERO_CONTENT.primaryCta}</span>
-                <ArrowUpRight
-                  className="w-4 h-4 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
-                  aria-hidden="true"
-                />
-              </a>
-
-              <a
-                href="#services"
-                onClick={(e) => handleScrollTo(e, 'services')}
-                className="inline-flex items-center gap-2 px-6 py-3.5 text-sm font-medium border border-[#F5F3EB]/45 text-[#F5F3EB] hover:bg-[#F5F3EB] hover:text-[#153C32] hover:border-[#F5F3EB] hover:-translate-y-0.5 active:translate-y-0 transition-all duration-200 whitespace-nowrap shrink-0 min-h-[44px]"
-              >
-                <span>{HERO_CONTENT.secondaryCta}</span>
-              </a>
-            </div>
-          </div>
-        </div>
+        {/* Headline */}
+        <h1 className="mt-10 lg:mt-14 max-w-[46rem] font-serif font-normal text-[clamp(1.75rem,3.3vw,3.5rem)] leading-[1.06] tracking-[-0.015em] text-ivory">
+          {HERO_CONTENT.headlineLines.map((line) => (
+            <span key={line} className="block overflow-hidden pb-[0.08em] -mb-[0.08em]">
+              <span className="js-hero-line block">
+                <HeadlineLine text={line} />
+              </span>
+            </span>
+          ))}
+        </h1>
       </div>
     </section>
   );

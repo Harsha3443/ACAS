@@ -1,19 +1,29 @@
+import { useRef } from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowUpRight, Mail, MapPin, Phone } from 'lucide-react';
-import { BOOKABLE_SERVICES, COMPANY_INFO, CONVERSION_CTA } from '../../data/siteContent';
+import { ArrowUpRight } from 'lucide-react';
+import {
+  BOOKABLE_SERVICES,
+  COMPANY_INFO,
+  CONVERSION_CTA,
+  HERO_CONTENT,
+} from '../../data/siteContent';
 import { smoothScrollTo } from '../../hooks/useLenisScroll';
+import { useSectionReveal } from '../../hooks/useSectionReveal';
 import { SafeImage } from '../ui/SafeImage';
-import { QuoteEnquiryForm } from './QuoteEnquiryForm';
+import { QuoteEnquiryForm, ServiceRequest } from './QuoteEnquiryForm';
 
 interface BookOnlineSectionProps {
-  selectedService: string;
+  serviceRequest: ServiceRequest | null;
   onSelectService: (serviceTitle: string) => void;
 }
 
 export function BookOnlineSection({
-  selectedService,
+  serviceRequest,
   onSelectService,
 }: BookOnlineSectionProps) {
+  const sectionRef = useRef<HTMLElement | null>(null);
+  useSectionReveal(sectionRef);
+
   const handleSelectForEnquiry = (serviceTitle: string) => {
     onSelectService(serviceTitle);
     const target = document.getElementById('enquiry-form');
@@ -22,167 +32,174 @@ export function BookOnlineSection({
     }
   };
 
+  const scrollToForm = (e: React.MouseEvent<HTMLAnchorElement>) => {
+    e.preventDefault();
+    const target = document.getElementById('enquiry-form');
+    if (target) smoothScrollTo(target, -84);
+  };
+
   return (
     <section
       id="book-online"
-      className="scroll-mt-20 bg-[#242A27] text-[#F5F3EB] py-20 lg:py-28"
+      ref={sectionRef}
+      aria-labelledby="book-heading"
+      className="scroll-mt-20 relative bg-charcoal text-ivory"
     >
-      <div className="max-w-[1440px] mx-auto px-5 sm:px-8 lg:px-12 space-y-16">
-        {/* Top Conversion Heading */}
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-end pb-4">
-          <div className="lg:col-span-7 space-y-4">
-            <h2 className="font-display text-3xl sm:text-4xl lg:text-5xl font-bold tracking-tight text-white leading-[1.08] [text-wrap:balance]">
+      {/* ── Photographic closing statement ─────────────────── */}
+      <div className="relative isolate overflow-hidden">
+        <div aria-hidden="true" className="absolute inset-0 -z-10">
+          <div data-parallax="7" className="absolute -inset-y-[12%] inset-x-0">
+            <SafeImage
+              src={HERO_CONTENT.heroImage}
+              alt=""
+              className="h-full w-full object-cover object-[60%_50%]"
+            />
+          </div>
+          <div className="absolute inset-0 bg-charcoal/70" />
+          <div className="absolute inset-0 bg-[linear-gradient(180deg,rgba(23,27,25,0.35)_0%,rgba(23,27,25,0)_40%,rgba(23,27,25,1)_100%)]" />
+        </div>
+
+        <div className="shell pt-28 pb-24 lg:pt-40 lg:pb-36">
+          <div className="grid grid-cols-1 gap-12 lg:grid-cols-12 lg:items-end" data-reveal-group>
+            <h2
+              id="book-heading"
+              data-reveal
+              className="lg:col-span-8 font-serif text-[clamp(2.75rem,6.8vw,7rem)] leading-[0.95] tracking-[-0.03em] [text-wrap:balance]"
+            >
               {CONVERSION_CTA.heading}
             </h2>
-            <p className="text-base sm:text-lg leading-relaxed text-[#F5F3EB]/80 max-w-2xl">
-              {CONVERSION_CTA.description}
-            </p>
+            <div className="lg:col-span-4 space-y-8" data-reveal>
+              <p className="max-w-md text-base leading-relaxed text-ivory/78">{CONVERSION_CTA.description}</p>
+              <a href="#enquiry-form" onClick={scrollToForm} className="btn btn-ivory">
+                {CONVERSION_CTA.ctaLabel}
+                <span className="btn-icon">
+                  <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
+                </span>
+              </a>
+            </div>
           </div>
 
-          <div className="lg:col-span-5 flex flex-wrap items-center lg:justify-end gap-x-6 gap-y-2 text-sm font-mono tabular-nums text-[#F5F3EB]/88">
+          {/* Direct contact */}
+          <div data-reveal className="mt-14 lg:mt-22 flex flex-col gap-1 sm:flex-row sm:flex-wrap sm:gap-x-14">
             <a
               href="tel:0414555144"
-              className="inline-flex items-center gap-2 hover:text-white transition-colors py-1"
+              className="py-2 font-serif text-[clamp(1.75rem,2.6vw,2.5rem)] leading-none tabular-nums transition-colors hover:text-stone"
             >
-              <Phone className="w-3.5 h-3.5 text-[#A7B58A]" aria-hidden="true" />
-              <span>{COMPANY_INFO.phones[0]}</span>
+              {COMPANY_INFO.phones[0]}
             </a>
             <a
               href="tel:0452576050"
-              className="inline-flex items-center gap-2 hover:text-white transition-colors py-1"
+              className="py-2 font-serif text-[clamp(1.75rem,2.6vw,2.5rem)] leading-none tabular-nums transition-colors hover:text-stone"
             >
-              <Phone className="w-3.5 h-3.5 text-[#A7B58A]" aria-hidden="true" />
-              <span>{COMPANY_INFO.phones[1]}</span>
+              {COMPANY_INFO.phones[1]}
             </a>
             <a
               href={`mailto:${COMPANY_INFO.email}`}
-              className="inline-flex items-center gap-2 hover:text-white transition-colors py-1 font-sans"
+              className="break-all py-2 font-serif text-[clamp(1.75rem,2.6vw,2.5rem)] leading-none transition-colors hover:text-stone"
             >
-              <Mail className="w-3.5 h-3.5 text-[#A7B58A]" aria-hidden="true" />
-              <span>{COMPANY_INFO.email}</span>
+              {COMPANY_INFO.email}
             </a>
           </div>
         </div>
+      </div>
 
-        {/* Bookable Services Row */}
-        <div className="space-y-8">
-          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
-            <h3 className="font-display text-2xl sm:text-3xl font-bold text-white">
-              Book Online
-            </h3>
-            <p className="text-sm text-[#F5F3EB]/75">
-              Select a listed inspection or drafting service, or submit a custom quote enquiry
-              below.
-            </p>
-          </div>
-
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6 lg:gap-8">
-            {BOOKABLE_SERVICES.map((service) => (
-              <article
-                key={service.slug}
-                className="bg-[#F5F3EB] text-[#242A27] border border-white/15 flex flex-col justify-between overflow-hidden"
-              >
-                <div>
-                  <Link
-                    to={`/service-page/${service.slug}`}
-                    className="block aspect-[4/3] overflow-hidden bg-[#153C32]"
-                  >
-                    <SafeImage
-                      src={service.image}
-                      alt={service.imageAlt}
-                      className="w-full h-full object-cover hover:scale-[1.03] transition-transform duration-300"
-                      fallbackTitle={service.title}
-                    />
-                  </Link>
-                  <div className="p-6 sm:p-7 space-y-3">
-                    <h4 className="font-display text-xl sm:text-2xl font-bold text-[#242A27] md:min-h-[3.75rem]">
-                      <Link
-                        to={`/service-page/${service.slug}`}
-                        className="hover:text-[#153C32] transition-colors"
-                      >
-                        {service.title}
-                      </Link>
-                    </h4>
-                    <p className="font-mono text-lg font-semibold tabular-nums text-[#153C32]">
-                      {service.priceDisplay}{' '}
-                      <span className="text-xs font-sans font-normal text-[#242A27]/65">
-                        AUD{service.duration ? ` · ${service.duration}` : ''}
-                      </span>
-                    </p>
-                    <p className="text-sm leading-relaxed text-[#242A27]/78">
-                      {service.description}
-                    </p>
-                  </div>
-                </div>
-
-                <div className="px-6 sm:px-7 pb-7 pt-2 flex flex-wrap items-center gap-3">
-                  <button
-                    type="button"
-                    onClick={() => handleSelectForEnquiry(service.title)}
-                    className="flex-1 inline-flex items-center justify-center gap-2 px-4 py-3 text-sm font-semibold bg-[#153C32] text-[#F5F3EB] hover:bg-[#0E2922] hover:-translate-y-0.5 hover:shadow-md active:translate-y-0 transition-all duration-200 whitespace-nowrap min-h-[44px]"
-                  >
-                    <span>{service.status === 'available' ? 'Book Now' : 'Enquire Now'}</span>
-                  </button>
-                  <Link
-                    to={`/service-page/${service.slug}`}
-                    className="group inline-flex items-center justify-center gap-1.5 px-4 py-3 text-sm font-medium border border-[#242A27]/25 text-[#242A27] hover:bg-[#242A27] hover:text-[#F5F3EB] hover:-translate-y-0.5 active:translate-y-0 transition-all duration-200 whitespace-nowrap min-h-[44px]"
-                  >
-                    <span>Details</span>
-                    <ArrowUpRight
-                      className="w-4 h-4 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
-                      aria-hidden="true"
-                    />
-                  </Link>
-                </div>
-              </article>
-            ))}
-          </div>
+      <div className="shell pb-24 lg:pb-36">
+        {/* ── Bookable services ─────────────────────────────── */}
+        <div className="flex flex-col gap-4 pt-6 sm:flex-row sm:items-end sm:justify-between" data-reveal-group>
+          <h3 data-reveal className="font-serif text-[clamp(2.25rem,3.6vw,3.5rem)] leading-none">
+            Book Online
+          </h3>
+          <p data-reveal className="max-w-md text-sm leading-relaxed text-ivory/60">
+            Select a listed inspection or drafting service, or submit a custom quote enquiry below.
+          </p>
         </div>
 
-        {/* Enquiry & Free Quote Form + Direct Contact Sidebar */}
+        <div className="mt-12 grid grid-cols-1 gap-16 md:grid-cols-3 md:gap-8 lg:gap-10">
+          {BOOKABLE_SERVICES.map((service) => (
+            <article key={service.slug} className="group flex flex-col" data-reveal-group>
+              <Link
+                to={`/service-page/${service.slug}`}
+                data-reveal-image
+                className="relative block aspect-[4/3] overflow-hidden bg-charcoal-soft"
+                tabIndex={-1}
+                aria-hidden="true"
+              >
+                <div className="img-zoom h-full w-full">
+                  <SafeImage
+                    src={service.image}
+                    alt={service.imageAlt}
+                    className="h-full w-full object-cover"
+                    fallbackTitle={service.title}
+                  />
+                </div>
+              </Link>
+
+              <div data-reveal className="mt-6 flex items-baseline justify-between gap-6">
+                <h4 className="font-serif text-[1.875rem] leading-[1.05] md:min-h-[4rem]">
+                  <Link
+                    to={`/service-page/${service.slug}`}
+                    className="transition-colors duration-300 hover:text-stone"
+                  >
+                    {service.title}
+                  </Link>
+                </h4>
+                <p className="shrink-0 text-right">
+                  <span className="block font-serif text-3xl leading-none tabular-nums">{service.priceDisplay}</span>
+                  <span className="mt-1.5 block text-xs text-ivory/50">
+                    AUD{service.duration ? ` · ${service.duration}` : ''}
+                  </span>
+                </p>
+              </div>
+
+              <p data-reveal className="mt-4 flex-1 text-sm leading-relaxed text-ivory/62 max-md:line-clamp-4">
+                {service.description}
+              </p>
+
+              <div data-reveal className="mt-8 flex flex-wrap items-center gap-x-8 gap-y-4">
+                <button
+                  type="button"
+                  onClick={() => handleSelectForEnquiry(service.title)}
+                  className="btn btn-sm btn-ivory"
+                >
+                  {service.status === 'available' ? 'Book Now' : 'Enquire Now'}
+                </button>
+                <Link
+                  to={`/service-page/${service.slug}`}
+                  className="link-line group/link gap-1.5 text-sm font-semibold text-ivory"
+                >
+                  Details
+                  <ArrowUpRight
+                    className="h-4 w-4 transition-transform duration-500 group-hover/link:translate-x-0.5 group-hover/link:-translate-y-0.5"
+                    aria-hidden="true"
+                  />
+                </Link>
+              </div>
+            </article>
+          ))}
+        </div>
+
+        {/* ── Enquiry form + contact details ─────────────────── */}
         <div
           id="enquiry-form"
-          className="scroll-mt-24 grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-start"
+          className="scroll-mt-24 mt-28 lg:mt-40 grid grid-cols-1 gap-16 lg:grid-cols-12 lg:gap-10"
         >
-          <div className="lg:col-span-8">
-            <QuoteEnquiryForm defaultService={selectedService} />
+          <div className="lg:col-span-7">
+            <QuoteEnquiryForm serviceRequest={serviceRequest} tone="dark" />
           </div>
 
-          <aside className="lg:col-span-4 bg-[#153C32] text-[#F5F3EB] p-7 sm:p-9 space-y-6 border border-white/10">
-            <div className="pb-5 border-b border-white/15">
-              <h3 className="font-display text-2xl font-bold text-white">
-                {COMPANY_INFO.brandFull}
-              </h3>
-            </div>
-
-            <ul className="space-y-4 text-sm text-[#F5F3EB]/85">
-              <li className="flex items-start gap-3">
-                <MapPin className="w-4 h-4 text-[#A7B58A] shrink-0 mt-0.5" aria-hidden="true" />
-                <span>{COMPANY_INFO.addressFull}</span>
-              </li>
-              <li className="flex items-start gap-3 font-mono tabular-nums">
-                <Phone className="w-4 h-4 text-[#A7B58A] shrink-0 mt-0.5" aria-hidden="true" />
-                <div className="space-y-1">
-                  <a href="tel:0414555144" className="block hover:text-white">
-                    {COMPANY_INFO.phones[0]}
-                  </a>
-                  <a href="tel:0452576050" className="block hover:text-white">
-                    {COMPANY_INFO.phones[1]}
-                  </a>
-                </div>
-              </li>
-              <li className="flex items-center gap-3">
-                <Mail className="w-4 h-4 text-[#A7B58A] shrink-0" aria-hidden="true" />
-                <a href={`mailto:${COMPANY_INFO.email}`} className="hover:text-white">
+          <aside className="lg:col-span-4 lg:col-start-9 lg:pt-3">
+            <h3 className="font-serif text-[2rem] leading-tight">{COMPANY_INFO.brandFull}</h3>
+            <address className="mt-8 space-y-5 not-italic text-sm leading-relaxed text-ivory/80">
+              <p>{COMPANY_INFO.addressFull}</p>
+              <p>
+                <a href={`mailto:${COMPANY_INFO.email}`} className="link-line hover:text-ivory">
                   {COMPANY_INFO.email}
                 </a>
-              </li>
-            </ul>
-
-            <div className="pt-4 border-t border-white/15 text-xs font-mono tabular-nums text-[#A7B58A] space-y-1">
-              <p>{COMPANY_INFO.recLicense}</p>
-              <p>ABN {COMPANY_INFO.abn}</p>
-            </div>
+              </p>
+              <p className="tabular-nums text-ivory/60">
+                {COMPANY_INFO.recLicense} · ABN {COMPANY_INFO.abn}
+              </p>
+            </address>
           </aside>
         </div>
       </div>

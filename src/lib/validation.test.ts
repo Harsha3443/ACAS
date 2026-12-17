@@ -34,7 +34,7 @@ test('quoteEnquirySchema accepts valid Victorian quote enquiry', () => {
     email: 'daniel.cooper@example.com.au',
     phone: '0412 345 678',
     suburb: 'Hallam VIC 3803',
-    serviceInterest: 'Solar and Battery',
+    serviceInterest: ['Solar and Battery', 'Hot water Systems'],
     preferredDate: '2026-12-20',
     message: 'Looking for a 6.6kW solar and battery quote with Victorian rebate check.',
   });
@@ -47,7 +47,7 @@ test('quoteEnquirySchema rejects invalid email and short phone', () => {
     email: 'not-an-email',
     phone: '123',
     suburb: '',
-    serviceInterest: '',
+    serviceInterest: [],
     message: 'Hi',
   });
   assert.equal(result.success, false);
@@ -58,5 +58,6 @@ test('quoteEnquirySchema rejects invalid email and short phone', () => {
     assert.ok(fields.includes('phone'));
     assert.ok(fields.includes('suburb'));
     assert.ok(fields.includes('message'));
+    assert.ok(fields.includes('serviceInterest'));
   }
 });
